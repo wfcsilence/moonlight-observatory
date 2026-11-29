@@ -43,6 +43,9 @@ body{min-height:100svh;display:flex;flex-direction:column}
 .brand h1{white-space:nowrap;font-size:clamp(17px,2vw,24px);letter-spacing:.04em;margin:0}
 .brand p{margin:0;color:var(--muted);font-size:12px}
 .head{gap:10px}
+.head-actions{display:flex;align-items:center;gap:4px;flex:none}
+.layout-switch{color:var(--muted);font-size:12px}
+.layout-switch:active{color:var(--aqua)}
 .observation-sidebar{display:flex;flex-direction:column;gap:10px;min-width:0}
 .obs-controls{gap:8px}
 .obs-controls input,.obs-controls select{height:33px}
@@ -99,26 +102,33 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
 .phenomenon-bar strong{color:var(--aqua)}
 .phenomenon-bar p{margin:3px 0 0;font-size:11px;color:var(--muted)}
 #exitExpanded{display:none}
-#orientationGate{width:min(420px,calc(100% - 34px));padding:24px;text-align:center}
-#orientationGate h2{margin:7px 0;font-size:21px}
-#orientationGate p{color:var(--muted);line-height:1.65}
-.orientation-icon{font-size:32px;color:var(--aqua)}
-#orientationGate::backdrop{background:#060c15}
-.mobile-layout .wrap{width:calc(100% - 24px)}
-.mobile-layout .head{height:42px}
-.mobile-layout .viewbar,.mobile-layout .space-tools{padding-block:5px}
-.mobile-layout .brand p{display:none}
-.mobile-layout .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.mobile-layout .observatory{grid-column:1/-1;grid-row:1}
-.mobile-layout .observation-sidebar{display:flex;grid-column:1;grid-row:2;align-self:start}
-.mobile-layout .lab{grid-column:2;grid-row:2;contain:none;align-self:start}
-.mobile-layout .obs-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.mobile-layout .obs-heading,.mobile-layout .obs-controls .places{grid-column:1/-1}
-.mobile-layout .source-button{grid-row:auto}
-.mobile-layout .stage:not(:fullscreen),.mobile-layout #spaceTools:not([hidden])+.stage:not(:fullscreen){height:clamp(140px,calc(var(--landscape-height,100dvh) - 195px),440px);min-height:0}
-.mobile-layout .timeline{padding:8px 12px}
-.mobile-layout .time-head>div:first-child{flex-direction:row;align-items:center}
-.mobile-layout .event-jump{padding:6px 8px}
+.portrait-layout .wrap{width:min(530px,calc(100% - 24px))}
+.portrait-layout .brand p,.compact-landscape .brand p{display:none}
+.portrait-layout .layout{grid-template-columns:minmax(0,1fr)}
+.portrait-layout .observation-sidebar{display:contents}
+.portrait-layout .obs-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+.portrait-layout .obs-heading,.portrait-layout .obs-controls .places{grid-column:1/-1}
+.portrait-layout .obs-controls .places{display:grid;grid-template-columns:auto minmax(120px,1fr);align-items:center;gap:3px 8px}
+.portrait-layout .places small{grid-column:2}
+.portrait-layout .obs-controls .places>span{margin:0}
+.portrait-layout .lab{grid-column:auto;contain:none}
+.portrait-layout .source-button{grid-row:4;margin-top:0}
+.portrait-layout .stage:not(:fullscreen){height:345px;min-height:0}
+.portrait-layout #spaceTools:not([hidden])+.stage:not(:fullscreen){height:285px;min-height:0}
+.compact-landscape .wrap{width:calc(100% - 24px)}
+.compact-landscape .head{height:42px}
+.compact-landscape .viewbar,.compact-landscape .space-tools{padding-block:5px}
+.compact-landscape .layout{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compact-landscape .observatory{grid-column:1/-1;grid-row:1}
+.compact-landscape .observation-sidebar{display:flex;grid-column:1;grid-row:2;align-self:start}
+.compact-landscape .lab{grid-column:2;grid-row:2;contain:none;align-self:start}
+.compact-landscape .obs-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact-landscape .obs-heading,.compact-landscape .obs-controls .places{grid-column:1/-1}
+.compact-landscape .source-button{grid-row:auto}
+.compact-landscape .stage:not(:fullscreen),.compact-landscape #spaceTools:not([hidden])+.stage:not(:fullscreen){height:clamp(140px,calc(var(--landscape-height,100dvh) - 195px),440px);min-height:0}
+.compact-landscape .timeline{padding:8px 12px}
+.compact-landscape .time-head>div:first-child{flex-direction:row;align-items:center}
+.compact-landscape .event-jump{padding:6px 8px}
 body.rotated-view{overflow:hidden}
 .rotated-view #experience{position:fixed;inset:0 auto auto 0;width:100dvh;height:100dvw;min-height:0;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg);overflow:auto;--landscape-height:100dvw}
 .rotated-view #dialog[open]{width:min(630px,calc(100dvh - 30px));max-height:calc(100dvw - 26px);max-width:none;transform:rotate(90deg)}
@@ -128,7 +138,8 @@ body.rotated-view{overflow:hidden}
   .viewbar{gap:5px}
   .viewbar .tabs button{padding-inline:4px}
   .view-actions .ghost{padding-inline:4px}
-  .brand p{border:0;padding-left:0}
+  .brand p{display:none}
+  .head-actions button{min-height:36px;padding-inline:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 .sky-pane canvas.framing-ready{touch-action:none}
@@ -143,7 +154,10 @@ body.rotated-view{overflow:hidden}
 <header class="masthead">
   <div class="wrap head">
     <div class="brand"><span class="brand-icon" aria-hidden="true">◐</span><h1>观月实验室</h1><p>调节时间和地点，观察月相与月色</p></div>
-    <button class="ghost guide" id="guide" aria-label="使用说明" title="使用说明">ⓘ <span>使用说明</span></button>
+    <div class="head-actions">
+      <button class="ghost guide" id="guide" aria-label="使用说明" title="使用说明">ⓘ <span>使用说明</span></button>
+      <button class="ghost layout-switch" id="layoutSwitch" aria-label="切换到手机版" title="切换到手机版">手机版</button>
+    </div>
   </div>
 </header>
 <main id="main" class="wrap">
@@ -230,7 +244,6 @@ body.rotated-view{overflow:hidden}
 </main>
 <footer class="site-footer"><div class="wrap"><span>教学模拟 · 大气与相机效果为近似示意</span><span>© 2026 wfcsilence · 影像署名见素材来源</span></div></footer>
 </div>
-<dialog id="orientationGate" aria-labelledby="orientationTitle"><div class="orientation-icon" aria-hidden="true">↻</div><h2 id="orientationTitle">横屏观测</h2><p>请将手机横过来，再进入实验室。如果开启了方向锁定，也可以在这里旋转页面。</p><button class="primary" id="enterLandscape">进入横屏</button></dialog>
 <dialog id="dialog"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" class="icon" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
 <script>
 const LunarAstro = (() => {
@@ -1595,6 +1608,7 @@ const LunarRender = (() => {
   $('sources').addEventListener('click',showSources);
   $('guide').addEventListener('click',()=>{
     const box=document.createElement('div');
+    box.append(paragraph('手机竖屏时默认使用手机版，横屏时自动切换为电脑版。也可以点击右上角的版式按钮，本次打开页面时会保留手动选择。'));
     box.append(paragraph('打开页面时，以设备时钟的此刻为起点，按观测地所选时区显示时间。切换地点可以保持同一时刻，或保留当地钟表上的日期和时间。'));
     box.append(paragraph('双击地面或宇宙视角中的月球进入月面聚焦。点击时间轴上的事件可以跳转。日月升落为天体中心经过几何地平线的估计，主要月相按模型计算。'));
     box.append(paragraph('大气对照时，右侧参数只改变右侧画面。现象导览可在同一时刻切换宇宙侧视与地面观测。相机实验室支持前后对照与 PNG 导出。'));
@@ -1720,27 +1734,32 @@ const LunarRender = (() => {
   });
   $('exitExpanded').addEventListener('click',()=>$('stage').classList.remove('expanded-stage'));
 
-  const touchScreen=navigator.maxTouchPoints>0;
-  const handheld=touchScreen&&(navigator.userAgentData?.mobile||matchMedia('(pointer: coarse)').matches)&&Math.min(screen.width,screen.height)<=900;
-  if(handheld){
-    const gate=$('orientationGate');
-    const portrait=matchMedia('(orientation: portrait)');
-    const adjustOrientation=()=>{
-      document.body.classList.toggle('rotated-view',portrait.matches&&!gate.open);
-      $('stage').classList.remove('expanded-stage');
-    };
-    document.body.classList.add('mobile-layout');
-    $('experience').inert=true;
-    gate.showModal();
-    gate.addEventListener('cancel',e=>e.preventDefault());
-    $('enterLandscape').addEventListener('click',()=>{
-      gate.close();
-      $('experience').inert=false;
-      adjustOrientation();
-      redraw();
-    });
-    portrait.addEventListener('change',adjustOrientation);
+  const handheld=navigator.maxTouchPoints>0&&(navigator.userAgentData?.mobile||matchMedia('(pointer: coarse)').matches)&&Math.min(screen.width,screen.height)<=900;
+  const portrait=matchMedia('(orientation: portrait)');
+  const layoutSwitch=$('layoutSwitch');
+  let manualMobileLayout=null;
+  function usesMobileLayout(){
+    return manualMobileLayout??(handheld&&portrait.matches);
   }
+  function updateLayout(){
+    const mobile=usesMobileLayout();
+    const compactLandscape=handheld&&!mobile;
+    document.body.classList.toggle('portrait-layout',mobile);
+    document.body.classList.toggle('compact-landscape',compactLandscape);
+    document.body.classList.toggle('rotated-view',compactLandscape&&portrait.matches);
+    $('stage').classList.remove('expanded-stage');
+    const next=mobile?'电脑版':'手机版';
+    layoutSwitch.textContent=next;
+    layoutSwitch.title='切换到'+next;
+    layoutSwitch.setAttribute('aria-label',layoutSwitch.title);
+    redraw();
+  }
+  layoutSwitch.addEventListener('click',()=>{
+    manualMobileLayout=!usesMobileLayout();
+    updateLayout();
+  });
+  if(handheld) portrait.addEventListener('change',updateLayout);
+  updateLayout();
   new ResizeObserver(redraw).observe($('stage'));
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();refreshTimeline();}});
   LunarRender.assetsReady.then(refresh);

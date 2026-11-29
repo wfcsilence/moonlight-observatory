@@ -23,7 +23,7 @@
 
 ## 开始观测
 
-- 打开 GitHub Pages 即可在线使用。手机按页面提示进入横屏观测。[进入实验室](https://wfcsilence.github.io/moonlight-observatory/)
+- 打开 GitHub Pages 即可在线使用。手机竖屏默认打开手机版，横屏时自动切到电脑版。右上角可手动切换，本次打开页面时会保留手动选择。[进入实验室](https://wfcsilence.github.io/moonlight-observatory/)
 - 在文件页点击 **Download raw file** 保存 `index.html`，双击用浏览器即可离线使用。脚本、样式和图像均内嵌在同一文件中。[打开 index.html 文件页](index.html)
 
 在左侧选地点、日期和时间，也可以点「回到此刻」。切换地点时，可选择保留同一时刻或当地钟点。用中央时间轴播放变化、跳转到日月升落或主要月相。双击地面或宇宙画面中的月球可进入月面聚焦。
