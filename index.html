@@ -106,11 +106,11 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
 .portrait-layout .brand p,.compact-landscape .brand p{display:none}
 .portrait-layout .layout{grid-template-columns:minmax(0,1fr)}
 .portrait-layout .observation-sidebar{display:contents}
-.portrait-layout .obs-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
-.portrait-layout .obs-heading,.portrait-layout .obs-controls .places{grid-column:1/-1}
-.portrait-layout .obs-controls .places{display:grid;grid-template-columns:auto minmax(120px,1fr);align-items:center;gap:3px 8px}
-.portrait-layout .places small{grid-column:2}
-.portrait-layout .obs-controls .places>span{margin:0}
+.portrait-layout .obs-controls{grid-template-columns:repeat(6,minmax(0,1fr))}
+.portrait-layout .obs-controls label{grid-column:span 2}
+.portrait-layout .obs-heading{grid-column:1/-1}
+.portrait-layout .obs-controls .places,.portrait-layout .obs-controls .place-time{display:block;grid-column:span 3;padding-top:0;border-top:0;margin-top:0}
+.portrait-layout .obs-controls .places>span{margin-bottom:6px}
 .portrait-layout .lab{grid-column:auto;contain:none}
 .portrait-layout .source-button{grid-row:4;margin-top:0}
 .portrait-layout .stage:not(:fullscreen){height:345px;min-height:0}
@@ -129,10 +129,9 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
 .compact-landscape .timeline{padding:8px 12px}
 .compact-landscape .time-head>div:first-child{flex-direction:row;align-items:center}
 .compact-landscape .event-jump{padding:6px 8px}
-body.rotated-view{overflow:hidden}
-.rotated-view #experience{position:fixed;inset:0 auto auto 0;width:100dvh;height:100dvw;min-height:0;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg);overflow:auto;--landscape-height:100dvw}
-.rotated-view #dialog[open]{width:min(630px,calc(100dvh - 30px));max-height:calc(100dvw - 26px);max-width:none;transform:rotate(90deg)}
-.rotated-view .expanded-stage:not(:fullscreen),.rotated-view #spaceTools:not([hidden])+.expanded-stage:not(:fullscreen){position:fixed;inset:0;width:100%;height:100%;z-index:10}
+.stage.expanded-stage:not(:fullscreen),#spaceTools:not([hidden])+.stage.expanded-stage:not(:fullscreen){position:fixed;inset:0;width:100%;height:100%;max-height:none;z-index:10}
+.landscape-hint{margin:0 auto;padding-top:8px;color:var(--muted);font-size:12px}
+@media(orientation:portrait){.compact-landscape .obs-controls .places{display:block}.compact-landscape .stage:not(:fullscreen){max-height:345px}}
 .expanded-stage #exitExpanded{display:block;position:absolute;z-index:3;top:8px;right:8px;background:#0a1729}
 @media(max-width:660px){
   .viewbar{gap:5px}
@@ -160,6 +159,7 @@ body.rotated-view{overflow:hidden}
     </div>
   </div>
 </header>
+<p class="wrap landscape-hint" id="landscapeHint" hidden>将手机横过来，观看完整横向布局。</p>
 <main id="main" class="wrap">
   <div class="layout">
     <div class="observation-sidebar">
@@ -172,7 +172,7 @@ body.rotated-view{overflow:hidden}
     <label><span>经度（东正西负）</span><div class="coord"><input id="lon" type="number" min="-180" max="180" step="0.1" value="116.4"><b>°</b></div></label>
     <label><span>时区</span><select id="zone" aria-label="时区"></select></label>
     <label class="places"><span>常用地点</span><select id="place"><option value="">自定义地点</option></select></label>
-    <label><span>切换地点时</span><select id="placeTime"><option value="instant">保持同一时刻</option><option value="clock">保持当地钟点</option></select></label>
+    <label class="place-time"><span>切换地点时</span><select id="placeTime"><option value="instant">保持同一时刻</option><option value="clock">保持当地钟点</option></select></label>
     </aside>
     <button id="sources" class="ghost source-button">模型与素材来源 <span aria-hidden="true">↗</span></button>
     </div>
@@ -1604,7 +1604,13 @@ const LunarRender = (() => {
   $('reset').addEventListener('click',()=>{stop();Object.assign(state,defaults,currentTime(defaults.zone),{env:{...envDefaults},camera:{...cameraDefaults}});refresh();});
   $('scenes').addEventListener('click',openPresets);
   $('close').addEventListener('click',()=>$('dialog').close());
-  $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
+  $('dialog').addEventListener('click',e=>{
+    const popup=e.currentTarget;
+    if (!popup.open || e.target.closest('button,a,input,select,textarea,label')) return;
+    const rect=popup.getBoundingClientRect();
+    const outside=e.target===popup&&(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom);
+    if (handheld||outside) popup.close();
+  });
   $('sources').addEventListener('click',showSources);
   $('guide').addEventListener('click',()=>{
     const box=document.createElement('div');
@@ -1643,9 +1649,8 @@ const LunarRender = (() => {
   $('phenomenonDismiss').addEventListener('click',()=>{state.phenomenon='';refresh();});
   function canvasPoint(e,target){
     const rect=target.getBoundingClientRect();
-    const turned=document.body.classList.contains('rotated-view')&&!document.fullscreenElement;
-    const x=(turned?(e.clientY-rect.top)/rect.height:(e.clientX-rect.left)/rect.width)*target.clientWidth;
-    const y=(turned?(rect.right-e.clientX)/rect.width:(e.clientY-rect.top)/rect.height)*target.clientHeight;
+    const x=(e.clientX-rect.left)/rect.width*target.clientWidth;
+    const y=(e.clientY-rect.top)/rect.height*target.clientHeight;
     return {x,y};
   }
 
@@ -1723,20 +1728,19 @@ const LunarRender = (() => {
     },'image/png');
   });
   $('fullscreen').addEventListener('click',async()=>{
-    if(document.body.classList.contains('rotated-view')){
-      $('stage').classList.toggle('expanded-stage');return;
-    }
     if(document.fullscreenElement) await document.exitFullscreen();
     else if($('stage').requestFullscreen) {
       try { await $('stage').requestFullscreen(); }
-      catch { info('放大观测窗口','当前浏览器无法进入全屏。'); }
-    }
+      catch { $('stage').classList.toggle('expanded-stage'); }
+    } else $('stage').classList.toggle('expanded-stage');
   });
   $('exitExpanded').addEventListener('click',()=>$('stage').classList.remove('expanded-stage'));
 
   const handheld=navigator.maxTouchPoints>0&&(navigator.userAgentData?.mobile||matchMedia('(pointer: coarse)').matches)&&Math.min(screen.width,screen.height)<=900;
   const portrait=matchMedia('(orientation: portrait)');
   const layoutSwitch=$('layoutSwitch');
+  const observatory=document.querySelector('.observatory');
+  const observationSidebar=document.querySelector('.observation-sidebar');
   let manualMobileLayout=null;
   function usesMobileLayout(){
     return manualMobileLayout??(handheld&&portrait.matches);
@@ -1746,7 +1750,9 @@ const LunarRender = (() => {
     const compactLandscape=handheld&&!mobile;
     document.body.classList.toggle('portrait-layout',mobile);
     document.body.classList.toggle('compact-landscape',compactLandscape);
-    document.body.classList.toggle('rotated-view',compactLandscape&&portrait.matches);
+    $('landscapeHint').hidden=!(compactLandscape&&portrait.matches);
+    if (mobile && observatory.previousElementSibling===observationSidebar) observationSidebar.before(observatory);
+    if (!mobile && observationSidebar.previousElementSibling===observatory) observatory.before(observationSidebar);
     $('stage').classList.remove('expanded-stage');
     const next=mobile?'电脑版':'手机版';
     layoutSwitch.textContent=next;
