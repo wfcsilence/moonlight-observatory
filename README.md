@@ -50,3 +50,7 @@
 项目从月相与月色原型起步，随后加入真实月面纹理和日地月视角。V3 增加了大气对照和天象导览，并扩展了相机实验及移动端横屏体验。[查看 V1–V3 迭代记录](CHANGELOG.md)
 
 如果观测画面与预期有出入，请在问题中写明浏览器、地点、日期、时间和所用视角。有新的课堂实验或拍摄场景想法，也可以在 Issues 中提出。[打开反馈入口](https://github.com/wfcsilence/moonlight-observatory/issues/new/choose)
+
+## 项目维护
+
+项目发起与维护由 [@wfcsilence](https://github.com/wfcsilence) 负责。Codex 协助实现、整理文档与发布。
