@@ -130,8 +130,12 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
 .compact-landscape .time-head>div:first-child{flex-direction:row;align-items:center}
 .compact-landscape .event-jump{padding:6px 8px}
 .stage.expanded-stage:not(:fullscreen),#spaceTools:not([hidden])+.stage.expanded-stage:not(:fullscreen){position:fixed;inset:0;width:100%;height:100%;max-height:none;z-index:10}
-.landscape-hint{margin:0 auto;padding-top:8px;color:var(--muted);font-size:12px}
-@media(orientation:portrait){.compact-landscape .obs-controls .places{display:block}.compact-landscape .stage:not(:fullscreen){max-height:345px}}
+body.rotated-view{overflow:hidden}
+.rotated-view #screenFrame{position:fixed;inset:0;overflow:hidden;background:var(--ink)}
+.rotated-view #landscapeFrame{position:absolute;top:0;right:0;width:100dvh;height:100dvw;transform-origin:top right;transform:rotate(90deg) translateX(100%);--landscape-height:100dvw}
+.rotated-view #experience{width:100%;height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+.rotated-view #experience>*{flex-shrink:0}
+.rotated-view #dialog[open]{width:min(630px,calc(100dvh - 30px));max-height:calc(100dvw - 26px);max-width:none;transform:rotate(90deg)}
 .expanded-stage #exitExpanded{display:block;position:absolute;z-index:3;top:8px;right:8px;background:#0a1729}
 @media(max-width:660px){
   .viewbar{gap:5px}
@@ -149,6 +153,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
 </style>
 </head>
 <body>
+<div id="screenFrame"><div id="landscapeFrame">
 <div id="experience">
 <header class="masthead">
   <div class="wrap head">
@@ -159,7 +164,6 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
     </div>
   </div>
 </header>
-<p class="wrap landscape-hint" id="landscapeHint" hidden>将手机横过来，观看完整横向布局。</p>
 <main id="main" class="wrap">
   <div class="layout">
     <div class="observation-sidebar">
@@ -244,6 +248,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#172d48,transparent 63%),var
 </main>
 <footer class="site-footer"><div class="wrap"><span>教学模拟 · 大气与相机效果为近似示意</span><span>© 2026 wfcsilence · 影像署名见素材来源</span></div></footer>
 </div>
+</div></div>
 <dialog id="dialog"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" class="icon" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
 <script>
 const LunarAstro = (() => {
@@ -1649,8 +1654,9 @@ const LunarRender = (() => {
   $('phenomenonDismiss').addEventListener('click',()=>{state.phenomenon='';refresh();});
   function canvasPoint(e,target){
     const rect=target.getBoundingClientRect();
-    const x=(e.clientX-rect.left)/rect.width*target.clientWidth;
-    const y=(e.clientY-rect.top)/rect.height*target.clientHeight;
+    const rotated=document.body.classList.contains('rotated-view');
+    const x=(rotated?(e.clientY-rect.top)/rect.height:(e.clientX-rect.left)/rect.width)*target.clientWidth;
+    const y=(rotated?(rect.right-e.clientX)/rect.width:(e.clientY-rect.top)/rect.height)*target.clientHeight;
     return {x,y};
   }
 
@@ -1728,6 +1734,10 @@ const LunarRender = (() => {
     },'image/png');
   });
   $('fullscreen').addEventListener('click',async()=>{
+    if(document.body.classList.contains('rotated-view')){
+      $('stage').classList.toggle('expanded-stage');
+      return;
+    }
     if(document.fullscreenElement) await document.exitFullscreen();
     else if($('stage').requestFullscreen) {
       try { await $('stage').requestFullscreen(); }
@@ -1750,7 +1760,7 @@ const LunarRender = (() => {
     const compactLandscape=handheld&&!mobile;
     document.body.classList.toggle('portrait-layout',mobile);
     document.body.classList.toggle('compact-landscape',compactLandscape);
-    $('landscapeHint').hidden=!(compactLandscape&&portrait.matches);
+    document.body.classList.toggle('rotated-view',compactLandscape&&portrait.matches);
     if (mobile && observatory.previousElementSibling===observationSidebar) observationSidebar.before(observatory);
     if (!mobile && observationSidebar.previousElementSibling===observatory) observatory.before(observationSidebar);
     $('stage').classList.remove('expanded-stage');
